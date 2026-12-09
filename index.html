@@ -116,6 +116,7 @@
                             <i id="timer-start-icon" data-lucide="play"></i>
                             <span id="timer-start-text">Start Focus</span>
                         </button>
+                        <button id="timer-add-5-btn" class="btn btn-ghost" title="Add 5 Minutes">+5m</button>
                         <button id="timer-reset-btn" class="icon-btn" title="Reset Timer">
                             <i data-lucide="rotate-ccw"></i>
                         </button>
@@ -172,6 +173,22 @@
                     <ul id="task-list" class="task-list"></ul>
                 </section>
 
+                <!-- 2B. QUICK LINKS -->
+<section class="card" id="widget-links">
+    <div class="card-header">
+        <div class="card-title-group">
+            <i data-lucide="bookmark" class="icon-muted"></i>
+            <h2 class="card-title">Quick Links</h2>
+        </div>
+    </div>
+    <form id="add-link-form" class="task-form">
+        <input type="text" id="link-name" class="input" placeholder="Label (e.g. GitHub)" required>
+        <input type="url" id="link-url" class="input" placeholder="https://..." required>
+        <button type="submit" class="btn btn-primary">Add</button>
+    </form>
+    <div id="links-list" class="snippet-bar"></div>
+</section>
+
             </div>
 
             <!-- RIGHT COLUMN -->
@@ -223,11 +240,25 @@
                         <div class="card-title-group">
                             <i data-lucide="wrench" class="icon-muted"></i>
                             <h2 class="card-title">Toolkit</h2>
-                        </div>
+                            </div>
+    <div class="segmented-control segmented-sm">
+                            <!-- TOOL 4: TEXT CASE CONVERTER -->
+<!-- TOOL 4: TEXT CASE CONVERTER -->
+    <div id="tool-panel-text" class="tool-panel is-hidden">
+        <textarea id="case-input" class="textarea" style="min-height:100px" placeholder="Paste text to transform..."></textarea>
+        <div class="snippet-bar">
+            <button data-case="upper" class="case-btn btn btn-ghost btn-sm">UPPERCASE</button>
+            <button data-case="lower" class="case-btn btn btn-ghost btn-sm">lowercase</button>
+            <button data-case="title" class="case-btn btn btn-ghost btn-sm">Title Case</button>
+            <button id="copy-case-btn" class="btn btn-primary btn-sm" style="margin-left:auto">Copy</button>
+        </div>
+    </div>
+</section>
                         <div class="segmented-control segmented-sm">
                             <button data-tool="converter" class="tool-tab-btn segment-btn is-active">Converter</button>
                             <button data-tool="password" class="tool-tab-btn segment-btn">Password</button>
                             <button data-tool="color" class="tool-tab-btn segment-btn">Color</button>
+                            <button data-tool="text" class="tool-tab-btn segment-btn">Text</button>
                         </div>
                     </div>
 

@@ -193,7 +193,7 @@ function initTimer() {
         const secs = String(remainingSeconds % 60).padStart(2, '0');
         const formatted = `${mins}:${secs}`;
         displayEl.textContent = formatted;
-        document.title = isRunning ? `${formatted} — FocusHub : 'FocusHub — Daily Workspace';
+      document.title = isRunning ? `${formatted} — FocusHub` : 'FocusHub — Daily Workspace';
 
         const progress = totalSeconds > 0 ? (totalSeconds - remainingSeconds) / totalSeconds : 0;
         ringEl.style.strokeDashoffset = CIRCUMFERENCE * progress;
@@ -256,6 +256,12 @@ function initTimer() {
 
     $('#timer-start-btn').addEventListener('click', () => (isRunning ? pause() : start()));
     $('#timer-reset-btn').addEventListener('click', () => switchMode(mode));
+    $('#timer-add-5-btn').addEventListener('click', () => {
+    totalSeconds += 300;
+    remainingSeconds += 300;
+    render();
+    showToast('Added 5 minutes');
+});
 
     $$('#widget-timer .segment-btn').forEach(btn => {
         btn.addEventListener('click', () => switchMode(btn.dataset.mode));
@@ -503,6 +509,7 @@ function initToolkit() {
     initUnitConverter();
     initPasswordGenerator();
     initColorConverter();
+    initTextCaseTool();
 }
 
 function initUnitConverter() {
@@ -683,7 +690,54 @@ function initColorConverter() {
 
     update(picker.value);
 }
+function initQuickLinks() {
+    let links = Storage.get('omnidesk_links', [
+        { id: 1, name: 'GitHub', url: 'https://github.com' }
+    ]);
+    const listEl = $('#links-list');
 
+    const render = () => {
+        listEl.innerHTML = links.map(l => `
+            <span class="badge" style="display:inline-flex;align-items:center;gap:6px;">
+                <a href="${escapeHTML(l.url)}" target="_blank" rel="noopener">${escapeHTML(l.name)}</a>
+                <button data-id="${l.id}" class="del-link text-danger" title="Remove">&times;</button>
+            </span>
+        `).join('');
+    };
+
+    $('#add-link-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        links.push({ id: Date.now(), name: $('#link-name').value.trim(), url: $('#link-url').value.trim() });
+        Storage.set('omnidesk_links', links);
+        e.target.reset();
+        render();
+    });
+
+    listEl.addEventListener('click', (e) => {
+        if (!e.target.classList.contains('del-link')) return;
+        links = links.filter(l => l.id !== Number(e.target.dataset.id));
+        Storage.set('omnidesk_links', links);
+        render();
+    });
+
+    render();
+}
+    function initTextCaseTool() {
+    const input = $('#case-input');
+    $$('.case-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const val = input.value;
+            if (btn.dataset.case === 'upper') input.value = val.toUpperCase();
+            if (btn.dataset.case === 'lower') input.value = val.toLowerCase();
+            if (btn.dataset.case === 'title') {
+                input.value = val.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+            }
+        });
+    });
+    $('#copy-case-btn').addEventListener('click', () => {
+        if (input.value) copyToClipboard(input.value, 'Text copied');
+    });
+}
 // ==========================================================================
 // 7. BOOTSTRAP
 // ==========================================================================
@@ -695,4 +749,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initTasks();
     initScratchpad();
     initToolkit();
+    initQuickLinks();
 });
