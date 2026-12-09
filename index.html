@@ -1,455 +1,357 @@
 <!DOCTYPE html>
-<html lang="en" class="light">
+<html lang="en" data-theme="light">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OmniDesk — Daily Utility & Focus Dashboard</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Inter & JetBrains Mono Fonts -->
+    <title>OmniDesk — Daily Workspace</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        surface: {
-                            light: '#ffffff',
-                            dark: '#13161c',
-                        },
-                        canvas: {
-                            light: '#f4f6f9',
-                            dark: '#0b0d11',
-                        },
-                        accent: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="app.js" defer></script>
 </head>
-<body class="bg-canvas-light dark:bg-canvas-dark text-slate-800 dark:text-slate-100 font-sans antialiased transition-colors duration-300 min-h-screen flex flex-col">
 
-    <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 dark:bg-surface-dark/80 border-b border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-6 lg:px-8 py-3.5">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-            <!-- Brand & Greeting -->
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
-                    <i data-lucide="layers" class="w-5 h-5"></i>
+<body>
+    <!-- TOP BAR -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-mark">
+                    <i data-lucide="layers"></i>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">OmniDesk</h1>
-                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-800/60">Daily OS</span>
-                    </div>
-                    <p id="live-date-greeting" class="text-xs text-slate-500 dark:text-slate-400">Loading workspace...</p>
+                    <h1 class="brand-title">OmniDesk</h1>
+                    <p id="live-date-greeting" class="brand-subtitle">Loading workspace...</p>
                 </div>
             </div>
 
-            <!-- Workspace View Filter (Mobile/Tablet & Quick Focus) & Controls -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Live Clock Pill -->
-                <div class="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700/60 text-xs font-mono font-medium text-slate-700 dark:text-slate-300">
-                    <i data-lucide="clock" class="w-3.5 h-3.5 text-indigo-500"></i>
-                    <span id="live-clock">12:00:00 PM</span>
+            <div class="topbar-actions">
+                <div class="clock-pill">
+                    <i data-lucide="clock"></i>
+                    <span id="live-clock">--:--:--</span>
                 </div>
 
-                <!-- Sound Toggle -->
-                <button id="sound-toggle-btn" title="Toggle Audio Chimes" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-600 dark:text-slate-300 transition-all active:scale-95">
-                    <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+                <button id="sound-toggle-btn" class="icon-btn" title="Toggle Audio Chimes" aria-label="Toggle Audio Chimes">
+                    <i id="sound-icon" data-lucide="volume-2"></i>
                 </button>
 
-                <!-- Theme Toggle -->
-                <button id="theme-toggle-btn" title="Toggle Dark/Light Theme" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-600 dark:text-slate-300 transition-all active:scale-95">
-                    <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
-                    <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+                <button id="theme-toggle-btn" class="icon-btn" title="Toggle Theme" aria-label="Toggle Theme">
+                    <i id="theme-icon" data-lucide="moon"></i>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Toast Notification Container (Replaces alert) -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-    <!-- Main Bento Grid Workspace -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+        <div class="workspace-grid">
 
-            <!-- LEFT COLUMN: Focus Timer + Quick Tasks (5 cols on lg) -->
-            <div class="lg:col-span-5 flex flex-col gap-6">
+            <!-- LEFT COLUMN -->
+            <div class="column column-left">
 
-                <!-- 1) FOCUS TIMER CARD -->
-                <section class="bg-surface-light dark:bg-surface-dark rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-6 transition-all">
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" id="timer-status-dot"></span>
-                            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Focus Timer</h2>
+                <!-- 1. FOCUS TIMER -->
+                <section class="card" id="widget-timer">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <span id="timer-status-dot" class="status-dot"></span>
+                            <h2 class="card-title">Focus Timer</h2>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                                Sessions: <strong id="session-count" class="text-indigo-600 dark:text-indigo-400 font-mono">0</strong>
-                            </span>
-                            <button id="toggle-timer-settings" title="Customize Durations" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition-colors">
-                                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                        <div class="card-actions">
+                            <span class="badge">Sessions: <strong id="session-count" class="mono">0</strong></span>
+                            <button id="toggle-timer-settings" class="icon-btn icon-btn-sm" title="Customize Durations">
+                                <i data-lucide="sliders-horizontal"></i>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Mode Selector Tabs -->
-                    <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 mb-6">
-                        <button data-mode="focus" class="timer-mode-btn py-2 px-2 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm">
-                            Focus
-                        </button>
-                        <button data-mode="short" class="timer-mode-btn py-2 px-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
-                            Short Break
-                        </button>
-                        <button data-mode="long" class="timer-mode-btn py-2 px-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
-                            Long Break
-                        </button>
+                    <div class="segmented-control" role="tablist">
+                        <button data-mode="focus" class="segment-btn is-active">Focus</button>
+                        <button data-mode="short" class="segment-btn">Short Break</button>
+                        <button data-mode="long" class="segment-btn">Long Break</button>
                     </div>
 
-                    <!-- Customizable Durations Drawer (Hidden by default) -->
-                    <div id="timer-settings-panel" class="hidden mb-5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70">
-                        <div class="flex items-center justify-between mb-2.5">
-                            <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Custom Durations (minutes)</span>
-                            <button id="reset-sessions-btn" class="text-[11px] text-rose-500 hover:underline">Reset Counter</button>
+                    <!-- Timer Settings Drawer -->
+                    <div id="timer-settings-panel" class="drawer is-hidden">
+                        <div class="drawer-header">
+                            <span class="label-sm">Durations (minutes)</span>
+                            <button id="reset-sessions-btn" class="text-btn text-danger">Reset Counter</button>
                         </div>
-                        <div class="grid grid-cols-3 gap-2.5">
-                            <div>
-                                <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Focus</label>
-                                <input type="number" id="custom-focus-min" min="1" max="120" value="25" class="w-full px-2.5 py-1.5 text-xs font-mono rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Short</label>
-                                <input type="number" id="custom-short-min" min="1" max="60" value="5" class="w-full px-2.5 py-1.5 text-xs font-mono rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">Long</label>
-                                <input type="number" id="custom-long-min" min="1" max="60" value="15" class="w-full px-2.5 py-1.5 text-xs font-mono rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            </div>
+                        <div class="grid-3">
+                            <label class="field">
+                                <span>Focus</span>
+                                <input type="number" id="custom-focus-min" class="input mono" min="1" max="120" value="25">
+                            </label>
+                            <label class="field">
+                                <span>Short</span>
+                                <input type="number" id="custom-short-min" class="input mono" min="1" max="60" value="5">
+                            </label>
+                            <label class="field">
+                                <span>Long</span>
+                                <input type="number" id="custom-long-min" class="input mono" min="1" max="60" value="15">
+                            </label>
                         </div>
-                        <button id="save-timer-settings" class="mt-3 w-full py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition-colors">
-                            Apply Durations
-                        </button>
+                        <button id="save-timer-settings" class="btn btn-primary btn-full">Apply Durations</button>
                     </div>
 
-                    <!-- Circular SVG Progress & Time Readout -->
-                    <div class="relative flex items-center justify-center my-2">
-                        <svg class="w-48 h-48 -rotate-90 transform" viewBox="0 0 120 120">
-                            <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="6" fill="transparent" class="text-slate-100 dark:text-slate-800" />
-                            <circle id="timer-progress-ring" cx="60" cy="60" r="52" stroke="currentColor" stroke-width="6" fill="transparent"
-                                stroke-dasharray="326.72" stroke-dashoffset="0" stroke-linecap="round"
-                                class="text-indigo-600 dark:text-indigo-500 transition-all duration-500" />
+                    <!-- Progress Ring -->
+                    <div class="timer-ring-wrap">
+                        <svg class="timer-svg" viewBox="0 0 120 120">
+                            <circle class="timer-track" cx="60" cy="60" r="52" />
+                            <circle id="timer-progress-ring" class="timer-progress" cx="60" cy="60" r="52" stroke-dasharray="326.72" stroke-dashoffset="0" />
                         </svg>
-                        <div class="absolute inset-0 flex flex-col items-center justify-center">
-                            <span id="timer-display" class="text-4xl font-bold font-mono tracking-tight text-slate-900 dark:text-white">25:00</span>
-                            <span id="timer-mode-label" class="text-xs font-medium text-slate-400 dark:text-slate-500 mt-1">Deep Work</span>
+                        <div class="timer-readout">
+                            <span id="timer-display" class="timer-time mono">25:00</span>
+                            <span id="timer-mode-label" class="timer-mode">Deep Work</span>
                         </div>
                     </div>
 
-                    <!-- Timer Controls -->
-                    <div class="flex items-center justify-center gap-3 mt-5">
-                        <button id="timer-start-btn" class="flex-1 py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-indigo-500/20 transition-all">
-                            <i id="timer-start-icon" data-lucide="play" class="w-4 h-4 fill-current"></i>
+                    <!-- Controls -->
+                    <div class="timer-controls">
+                        <button id="timer-start-btn" class="btn btn-primary btn-full">
+                            <i id="timer-start-icon" data-lucide="play"></i>
                             <span id="timer-start-text">Start Focus</span>
                         </button>
-                        <button id="timer-reset-btn" title="Reset Timer" class="p-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all active:scale-95">
-                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <button id="timer-reset-btn" class="icon-btn" title="Reset Timer">
+                            <i data-lucide="rotate-ccw"></i>
                         </button>
                     </div>
                 </section>
 
-                <!-- 2) QUICK TASKS & HABITS CARD -->
-                <section class="bg-surface-light dark:bg-surface-dark rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-6 flex flex-col">
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="flex items-center gap-2">
-                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
-                            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Quick Tasks & Habits</h2>
+                <!-- 2. QUICK TASKS -->
+                <section class="card" id="widget-tasks">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <i data-lucide="check-square" class="icon-muted"></i>
+                            <h2 class="card-title">Tasks & Habits</h2>
                         </div>
-                        <span id="tasks-counter-badge" class="text-xs font-mono font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
-                            0/0 Done
-                        </span>
+                        <span id="tasks-counter-badge" class="badge mono">0/0 Done</span>
                     </div>
 
-                    <!-- Add Task Form -->
-                    <form id="add-task-form" class="flex flex-col sm:flex-row gap-2 mb-4">
-                        <input type="text" id="new-task-input" placeholder="Add a priority task or daily habit..." required
-                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder:text-slate-400">
-                        <div class="flex gap-2">
-                            <select id="new-task-priority" aria-label="Task Priority"
-                                class="px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                <option value="high">High</option>
-                                <option value="medium" selected>Med</option>
-                                <option value="low">Low</option>
-                            </select>
-                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white text-sm font-medium flex items-center justify-center gap-1.5 transition-all active:scale-95">
-                                <i data-lucide="plus" class="w-4 h-4"></i>
-                                <span>Add</span>
-                            </button>
+                    <div class="progress-block">
+                        <div class="progress-meta">
+                            <span>Today's progress</span>
+                            <span id="task-progress-label" class="mono">0%</span>
                         </div>
+                        <div class="progress-bar">
+                            <div id="task-progress-bar" class="progress-fill"></div>
+                        </div>
+                    </div>
+
+                    <form id="add-task-form" class="task-form">
+                        <input type="text" id="new-task-input" class="input" placeholder="Add a task or habit..." required>
+                        <select id="new-task-priority" class="select" aria-label="Task Priority">
+                            <option value="high">High</option>
+                            <option value="medium" selected>Med</option>
+                            <option value="low">Low</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary">
+                            <i data-lucide="plus"></i>
+                            <span>Add</span>
+                        </button>
                     </form>
 
-                    <!-- Filter Tabs -->
-                    <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-3 mb-3">
-                        <div class="flex gap-1.5">
-                            <button data-filter="all" class="task-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 transition-colors">All</button>
-                            <button data-filter="active" class="task-filter-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Active</button>
-                            <button data-filter="completed" class="task-filter-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Completed</button>
-                        </div>
-                        <button id="clear-completed-tasks" class="text-xs text-slate-400 hover:text-rose-500 transition-colors">
-                            Clear done
-                        </button>
+                    <div class="task-toolbar">
+                        <input id="task-search" type="search" class="input input-sm" placeholder="Search tasks..." aria-label="Search tasks">
+                        <button id="export-tasks-btn" type="button" class="btn btn-ghost btn-sm">Export</button>
                     </div>
 
-                    <!-- Task List Container -->
-                    <ul id="task-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
-                        <!-- Dynamically populated -->
-                    </ul>
+                    <div class="task-filters">
+                        <div class="filter-group">
+                            <button data-filter="all" class="filter-btn is-active">All</button>
+                            <button data-filter="active" class="filter-btn">Active</button>
+                            <button data-filter="completed" class="filter-btn">Completed</button>
+                        </div>
+                        <button id="clear-completed-tasks" class="text-btn">Clear done</button>
+                    </div>
+
+                    <ul id="task-list" class="task-list"></ul>
                 </section>
 
             </div>
 
-            <!-- RIGHT COLUMN: Smart Scratchpad + Everyday Toolkit (7 cols on lg) -->
-            <div class="lg:col-span-7 flex flex-col gap-6">
+            <!-- RIGHT COLUMN -->
+            <div class="column column-right">
 
-                <!-- 3) SMART SCRATCHPAD CARD -->
-                <section class="bg-surface-light dark:bg-surface-dark rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-6 flex flex-col">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <div class="flex items-center gap-2">
-                            <i data-lucide="file-text" class="w-4 h-4 text-amber-500"></i>
-                            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Smart Scratchpad</h2>
-                            <span id="scratchpad-save-status" class="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1 ml-1">
-                                <i data-lucide="check" class="w-3 h-3"></i> Saved
-                            </span>
+                <!-- 3. SMART SCRATCHPAD -->
+                <section class="card" id="widget-scratchpad">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <i data-lucide="file-text" class="icon-muted"></i>
+                            <h2 class="card-title">Scratchpad</h2>
+                            <span id="scratchpad-save-status" class="save-status">Saved</span>
                         </div>
-
-                        <!-- Scratchpad Actions -->
-                        <div class="flex items-center gap-1.5">
-                            <button id="copy-notes-btn" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5 transition-all active:scale-95">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                <span>Copy</span>
+                        <div class="card-actions">
+                            <button id="copy-notes-btn" class="btn btn-ghost btn-sm">
+                                <i data-lucide="copy"></i> Copy
                             </button>
-                            <button id="export-notes-btn" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1.5 transition-all active:scale-95">
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                <span>.TXT</span>
+                            <button id="export-notes-btn" class="btn btn-ghost btn-sm">
+                                <i data-lucide="download"></i> .TXT
                             </button>
-                            <button id="clear-notes-btn" title="Clear Scratchpad" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 text-slate-400 hover:text-rose-500 transition-colors">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <button id="clear-notes-btn" class="icon-btn icon-btn-sm icon-danger" title="Clear Scratchpad">
+                                <i data-lucide="trash-2"></i>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Quick Markdown/Formatting Snippet Toolbar -->
-                    <div class="flex flex-wrap items-center gap-1.5 pb-2.5 mb-2.5 border-b border-slate-100 dark:border-slate-800/80">
-                        <button data-snippet="# " class="snippet-btn px-2 py-1 rounded-md text-xs font-mono bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">H1</button>
-                        <button data-snippet="## " class="snippet-btn px-2 py-1 rounded-md text-xs font-mono bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">H2</button>
-                        <button data-snippet="- [ ] " class="snippet-btn px-2 py-1 rounded-md text-xs font-mono bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">Checklist</button>
-                        <button data-snippet="• " class="snippet-btn px-2 py-1 rounded-md text-xs font-mono bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">Bullet</button>
-                        <button id="insert-timestamp-btn" class="px-2 py-1 rounded-md text-xs font-medium bg-indigo-50/70 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/50 dark:border-indigo-800/50 ml-auto">
-                            + Timestamp
-                        </button>
+                    <div class="snippet-bar">
+                        <button data-snippet="# " class="chip-btn mono">H1</button>
+                        <button data-snippet="## " class="chip-btn mono">H2</button>
+                        <button data-snippet="- [ ] " class="chip-btn mono">Checklist</button>
+                        <button data-snippet="• " class="chip-btn mono">Bullet</button>
+                        <button id="insert-timestamp-btn" class="chip-btn chip-accent">+ Timestamp</button>
                     </div>
 
-                    <!-- Scratchpad Textarea -->
-                    <textarea id="scratchpad-textarea" rows="8" placeholder="Jot down meeting notes, quick thoughts, markdown drafts, or links... Everything auto-saves locally."
-                        class="w-full resize-y min-h-[190px] p-3.5 rounded-xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 text-sm leading-relaxed font-sans text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/70 placeholder:text-slate-400"></textarea>
+                    <textarea id="scratchpad-textarea" class="textarea" rows="8" placeholder="Jot down meeting notes, drafts, or links... Auto-saves locally."></textarea>
 
-                    <!-- Live Word & Character Count Footer -->
-                    <div class="flex items-center justify-between mt-3 text-xs text-slate-400 dark:text-slate-500 font-mono">
-                        <div class="flex items-center gap-4">
-                            <span>Words: <strong id="word-count" class="text-slate-700 dark:text-slate-300">0</strong></span>
-                            <span>Characters: <strong id="char-count" class="text-slate-700 dark:text-slate-300">0</strong></span>
+                    <div class="card-footer mono">
+                        <div class="stats-group">
+                            <span>Words: <strong id="word-count">0</strong></span>
+                            <span>Chars: <strong id="char-count">0</strong></span>
                         </div>
                         <span>~<span id="read-time">0</span> min read</span>
                     </div>
                 </section>
 
-                <!-- 4) EVERYDAY TOOLKIT CARD -->
-                <section class="bg-surface-light dark:bg-surface-dark rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm p-6">
-                    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-                        <div class="flex items-center gap-2">
-                            <i data-lucide="wrench" class="w-4 h-4 text-indigo-500"></i>
-                            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Everyday Toolkit</h2>
+                <!-- 4. EVERYDAY TOOLKIT -->
+                <section class="card" id="widget-toolkit">
+                    <div class="card-header card-header-wrap">
+                        <div class="card-title-group">
+                            <i data-lucide="wrench" class="icon-muted"></i>
+                            <h2 class="card-title">Toolkit</h2>
                         </div>
-
-                        <!-- Tool Tabs -->
-                        <div class="flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80">
-                            <button data-tool="converter" class="tool-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-all">
-                                Unit Converter
-                            </button>
-                            <button data-tool="password" class="tool-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
-                                Password Gen
-                            </button>
-                            <button data-tool="color" class="tool-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all">
-                                Color Studio
-                            </button>
+                        <div class="segmented-control segmented-sm">
+                            <button data-tool="converter" class="tool-tab-btn segment-btn is-active">Converter</button>
+                            <button data-tool="password" class="tool-tab-btn segment-btn">Password</button>
+                            <button data-tool="color" class="tool-tab-btn segment-btn">Color</button>
                         </div>
                     </div>
 
                     <!-- TOOL 1: UNIT CONVERTER -->
-                    <div id="tool-panel-converter" class="tool-panel space-y-4">
-                        <div class="flex items-center gap-2">
-                            <label for="unit-category" class="text-xs font-medium text-slate-500 dark:text-slate-400">Category:</label>
-                            <select id="unit-category" class="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <div id="tool-panel-converter" class="tool-panel">
+                        <div class="inline-field">
+                            <label for="unit-category" class="label-sm">Category</label>
+                            <select id="unit-category" class="select">
                                 <option value="length">Length (m, km, ft, in, mi)</option>
-                                <option value="weight">Weight / Mass (kg, g, lb, oz)</option>
+                                <option value="weight">Weight (kg, g, lb, oz)</option>
                                 <option value="temperature">Temperature (°C, °F, K)</option>
                             </select>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-11 gap-3 items-center">
-                            <!-- From Input -->
-                            <div class="sm:col-span-5 space-y-1.5">
-                                <input type="number" id="unit-input-from" value="1" step="any"
-                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 font-mono text-base font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                <select id="unit-select-from" class="w-full px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-medium"></select>
+                        <div class="converter-grid">
+                            <div class="converter-box">
+                                <input type="number" id="unit-input-from" class="input mono input-lg" value="1" step="any">
+                                <select id="unit-select-from" class="select"></select>
                             </div>
 
-                            <!-- Swap Button -->
-                            <div class="sm:col-span-1 flex justify-center">
-                                <button id="swap-units-btn" title="Swap Units" class="p-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-600 dark:text-indigo-400 transition-transform active:rotate-180">
-                                    <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
-                                </button>
-                            </div>
+                            <button id="swap-units-btn" class="icon-btn swap-btn" title="Swap Units">
+                                <i data-lucide="arrow-left-right"></i>
+                            </button>
 
-                            <!-- To Output -->
-                            <div class="sm:col-span-5 space-y-1.5">
-                                <div class="relative">
-                                    <input type="text" id="unit-input-to" readonly
-                                        class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-indigo-50/40 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-800/60 font-mono text-base font-semibold text-indigo-700 dark:text-indigo-300 focus:outline-none">
-                                    <button id="copy-unit-result" title="Copy Result" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-indigo-500 hover:bg-indigo-100 dark:hover:bg-indigo-900/60">
-                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <div class="converter-box">
+                                <div class="input-with-btn">
+                                    <input type="text" id="unit-input-to" class="input mono input-lg input-output" readonly>
+                                    <button id="copy-unit-result" class="icon-btn icon-btn-sm" title="Copy Result">
+                                        <i data-lucide="copy"></i>
                                     </button>
                                 </div>
-                                <select id="unit-select-to" class="w-full px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs font-medium"></select>
+                                <select id="unit-select-to" class="select"></select>
                             </div>
                         </div>
                     </div>
 
                     <!-- TOOL 2: PASSWORD GENERATOR -->
-                    <div id="tool-panel-password" class="tool-panel hidden space-y-4">
-                        <!-- Generated Password Box -->
-                        <div class="flex items-center gap-2 p-2 pl-4 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700">
-                            <input type="text" id="generated-password" readonly value="K9#mP2$vL8@xQ4!n"
-                                class="w-full bg-transparent font-mono text-sm sm:text-base font-semibold text-slate-900 dark:text-white focus:outline-none select-all">
-                            <button id="refresh-password-btn" title="Regenerate" class="p-2 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-transform active:rotate-90">
-                                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    <div id="tool-panel-password" class="tool-panel is-hidden">
+                        <div class="password-output-row">
+                            <input type="text" id="generated-password" class="input mono input-lg" readonly>
+                            <button id="refresh-password-btn" class="icon-btn" title="Regenerate">
+                                <i data-lucide="refresh-cw"></i>
                             </button>
-                            <button id="copy-password-btn" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                <span>Copy</span>
+                            <button id="copy-password-btn" class="btn btn-primary">
+                                <i data-lucide="copy"></i> Copy
                             </button>
                         </div>
 
-                        <!-- Strength Meter -->
-                        <div class="space-y-1.5">
-                            <div class="flex justify-between text-xs">
-                                <span class="text-slate-500 dark:text-slate-400">Entropy Strength</span>
-                                <span id="password-strength-label" class="font-semibold text-emerald-600 dark:text-emerald-400">Strong (96 bits)</span>
+                        <div class="progress-block">
+                            <div class="progress-meta">
+                                <span>Entropy Strength</span>
+                                <span id="password-strength-label" class="mono">Strong</span>
                             </div>
-                            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                                <div id="password-strength-bar" class="h-full w-4/5 bg-emerald-500 rounded-full transition-all duration-300"></div>
+                            <div class="progress-bar">
+                                <div id="password-strength-bar" class="progress-fill"></div>
                             </div>
                         </div>
 
-                        <!-- Controls -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                            <div>
-                                <div class="flex justify-between text-xs font-medium mb-1.5">
+                        <div class="password-controls">
+                            <div class="range-field">
+                                <div class="progress-meta">
                                     <span>Length</span>
-                                    <span id="password-length-val" class="font-mono font-bold text-indigo-600 dark:text-indigo-400">16</span>
+                                    <span id="password-length-val" class="mono">16</span>
                                 </div>
-                                <input type="range" id="password-length" min="8" max="40" value="16" class="w-full accent-indigo-600 cursor-pointer">
+                                <input type="range" id="password-length" min="8" max="40" value="16">
                             </div>
-                            <div class="grid grid-cols-2 gap-2 text-xs">
-                                <label class="flex items-center gap-2 cursor-pointer select-none">
-                                    <input type="checkbox" id="pw-upper" checked class="rounded text-indigo-600 focus:ring-indigo-500">
-                                    <span>Uppercase (A-Z)</span>
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer select-none">
-                                    <input type="checkbox" id="pw-lower" checked class="rounded text-indigo-600 focus:ring-indigo-500">
-                                    <span>Lowercase (a-z)</span>
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer select-none">
-                                    <input type="checkbox" id="pw-numbers" checked class="rounded text-indigo-600 focus:ring-indigo-500">
-                                    <span>Numbers (0-9)</span>
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer select-none">
-                                    <input type="checkbox" id="pw-symbols" checked class="rounded text-indigo-600 focus:ring-indigo-500">
-                                    <span>Symbols (!@#$)</span>
-                                </label>
+
+                            <div class="checkbox-grid">
+                                <label class="checkbox-label"><input type="checkbox" id="pw-upper" checked> Uppercase (A-Z)</label>
+                                <label class="checkbox-label"><input type="checkbox" id="pw-lower" checked> Lowercase (a-z)</label>
+                                <label class="checkbox-label"><input type="checkbox" id="pw-numbers" checked> Numbers (0-9)</label>
+                                <label class="checkbox-label"><input type="checkbox" id="pw-symbols" checked> Symbols (!@#$)</label>
                             </div>
                         </div>
                     </div>
 
-                    <!-- TOOL 3: COLOR PICKER & CONVERTER -->
-                    <div id="tool-panel-color" class="tool-panel hidden space-y-4">
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-                            <!-- Native Color Input + Swatch -->
-                            <div class="flex items-center gap-3">
-                                <input type="color" id="color-picker-input" value="#6366f1"
-                                    class="w-14 h-14 rounded-xl cursor-pointer border-0 bg-transparent p-0 overflow-hidden">
+                    <!-- TOOL 3: COLOR CONVERTER -->
+                    <div id="tool-panel-color" class="tool-panel is-hidden">
+                        <div class="color-header">
+                            <div class="color-picker-group">
+                                <input type="color" id="color-picker-input" value="#2563eb" class="color-swatch">
                                 <div>
-                                    <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">Pick or Paste Color</p>
-                                    <p class="text-[11px] text-slate-400">Click any format to copy</p>
+                                    <p class="label-sm">Pick or Paste Color</p>
+                                    <p class="text-muted">Click any copy button below</p>
                                 </div>
                             </div>
 
-                            <!-- Quick Palette Presets -->
-                            <div class="flex items-center gap-1.5 sm:ml-auto">
-                                <button data-preset="#6366f1" class="color-preset-btn w-6 h-6 rounded-full bg-[#6366f1] ring-2 ring-offset-2 ring-transparent hover:ring-indigo-400 transition-all"></button>
-                                <button data-preset="#10b981" class="color-preset-btn w-6 h-6 rounded-full bg-[#10b981] ring-2 ring-offset-2 ring-transparent hover:ring-emerald-400 transition-all"></button>
-                                <button data-preset="#f43f5e" class="color-preset-btn w-6 h-6 rounded-full bg-[#f43f5e] ring-2 ring-offset-2 ring-transparent hover:ring-rose-400 transition-all"></button>
-                                <button data-preset="#f59e0b" class="color-preset-btn w-6 h-6 rounded-full bg-[#f59e0b] ring-2 ring-offset-2 ring-transparent hover:ring-amber-400 transition-all"></button>
-                                <button data-preset="#0ea5e9" class="color-preset-btn w-6 h-6 rounded-full bg-[#0ea5e9] ring-2 ring-offset-2 ring-transparent hover:ring-sky-400 transition-all"></button>
+                            <div class="preset-list">
+                                <button data-preset="#2563eb" class="preset-dot" style="background:#2563eb" aria-label="Blue"></button>
+                                <button data-preset="#16a34a" class="preset-dot" style="background:#16a34a" aria-label="Green"></button>
+                                <button data-preset="#dc2626" class="preset-dot" style="background:#dc2626" aria-label="Red"></button>
+                                <button data-preset="#d97706" class="preset-dot" style="background:#d97706" aria-label="Amber"></button>
+                                <button data-preset="#18181b" class="preset-dot" style="background:#18181b" aria-label="Zinc"></button>
                             </div>
                         </div>
 
-                        <!-- HEX / RGB / HSL Readouts -->
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between">
+                        <div class="grid-3">
+                            <div class="color-readout">
                                 <div>
-                                    <span class="block text-[10px] font-bold uppercase text-slate-400">HEX</span>
-                                    <input type="text" id="color-hex-val" value="#6366F1" class="w-24 bg-transparent font-mono text-xs font-semibold focus:outline-none">
+                                    <span class="micro-label">HEX</span>
+                                    <input type="text" id="color-hex-val" class="readout-input mono" value="#2563EB">
                                 </div>
-                                <button data-copy-target="color-hex-val" class="copy-color-btn p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500">
-                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <button data-copy-target="color-hex-val" class="copy-color-btn icon-btn icon-btn-sm">
+                                    <i data-lucide="copy"></i>
                                 </button>
                             </div>
 
-                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between">
+                            <div class="color-readout">
                                 <div>
-                                    <span class="block text-[10px] font-bold uppercase text-slate-400">RGB</span>
-                                    <input type="text" id="color-rgb-val" readonly value="rgb(99, 102, 241)" class="w-32 bg-transparent font-mono text-xs font-semibold focus:outline-none">
+                                    <span class="micro-label">RGB</span>
+                                    <input type="text" id="color-rgb-val" class="readout-input mono" readonly>
                                 </div>
-                                <button data-copy-target="color-rgb-val" class="copy-color-btn p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500">
-                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <button data-copy-target="color-rgb-val" class="copy-color-btn icon-btn icon-btn-sm">
+                                    <i data-lucide="copy"></i>
                                 </button>
                             </div>
 
-                            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between">
+                            <div class="color-readout">
                                 <div>
-                                    <span class="block text-[10px] font-bold uppercase text-slate-400">HSL</span>
-                                    <input type="text" id="color-hsl-val" readonly value="hsl(239, 84%, 67%)" class="w-32 bg-transparent font-mono text-xs font-semibold focus:outline-none">
+                                    <span class="micro-label">HSL</span>
+                                    <input type="text" id="color-hsl-val" class="readout-input mono" readonly>
                                 </div>
-                                <button data-copy-target="color-hsl-val" class="copy-color-btn p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500">
-                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <button data-copy-target="color-hsl-val" class="copy-color-btn icon-btn icon-btn-sm">
+                                    <i data-lucide="copy"></i>
                                 </button>
                             </div>
                         </div>
@@ -459,706 +361,6 @@
             </div>
         </div>
     </main>
-
-    <!-- Application Logic -->
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // Initialize Lucide icons
-            lucide.createIcons();
-
-            // ==========================================
-            // 0. UTILITIES: TOASTS, CLIPBOARD & AUDIO
-            // ==========================================
-            function showToast(message, type = 'info') {
-                const container = document.getElementById('toast-container');
-                const toast = document.createElement('div');
-                const colors = {
-                    info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700',
-                    success: 'bg-emerald-600 text-white border-emerald-500',
-                    warning: 'bg-amber-600 text-white border-amber-500'
-                };
-                toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg border text-xs font-medium flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
-                toast.textContent = message;
-                container.appendChild(toast);
-
-                requestAnimationFrame(() => {
-                    toast.classList.remove('translate-y-2', 'opacity-0');
-                });
-
-                setTimeout(() => {
-                    toast.classList.add('translate-y-2', 'opacity-0');
-                    setTimeout(() => toast.remove(), 300);
-                }, 2400);
-            }
-
-            // Safe Clipboard Copy using execCommand fallback for iframe compatibility
-            function copyToClipboard(text, label = 'Copied to clipboard!') {
-                try {
-                    const tempInput = document.createElement('textarea');
-                    tempInput.value = text;
-                    tempInput.style.position = 'fixed';
-                    tempInput.style.opacity = '0';
-                    document.body.appendChild(tempInput);
-                    tempInput.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(tempInput);
-                    showToast(label, 'success');
-                } catch (err) {
-                    showToast('Unable to copy text', 'warning');
-                }
-            }
-
-            // Web Audio API Synthesizer for Chimes
-            let soundEnabled = JSON.parse(localStorage.getItem('omnidesk_sound') ?? 'true');
-            const soundIcon = document.getElementById('sound-icon');
-            function updateSoundUI() {
-                soundIcon.setAttribute('data-lucide', soundEnabled ? 'volume-2' : 'volume-x');
-                lucide.createIcons();
-            }
-            updateSoundUI();
-
-            document.getElementById('sound-toggle-btn').addEventListener('click', () => {
-                soundEnabled = !soundEnabled;
-                localStorage.setItem('omnidesk_sound', JSON.stringify(soundEnabled));
-                updateSoundUI();
-                showToast(soundEnabled ? 'Audio chimes enabled' : 'Audio chimes muted');
-            });
-
-            function playChime() {
-                if (!soundEnabled) return;
-                try {
-                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                    const now = ctx.currentTime;
-                    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
-                    notes.forEach((freq, i) => {
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        osc.type = 'sine';
-                        osc.frequency.setValueAtTime(freq, now + i * 0.12);
-                        gain.gain.setValueAtTime(0.001, now + i * 0.12);
-                        gain.gain.exponentialRampToValueAtTime(0.15, now + i * 0.12 + 0.03);
-                        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.55);
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
-                        osc.start(now + i * 0.12);
-                        osc.stop(now + i * 0.12 + 0.6);
-                    });
-                } catch (e) {
-                    // Ignore audio context restrictions if not interacted yet
-                }
-            }
-
-            // ==========================================
-            // 1. THEME & LIVE CLOCK / GREETING
-            // ==========================================
-            const htmlEl = document.documentElement;
-            const savedTheme = localStorage.getItem('omnidesk_theme');
-            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                htmlEl.classList.add('dark');
-            }
-
-            document.getElementById('theme-toggle-btn').addEventListener('click', () => {
-                htmlEl.classList.toggle('dark');
-                const isDark = htmlEl.classList.contains('dark');
-                localStorage.setItem('omnidesk_theme', isDark ? 'dark' : 'light');
-            });
-
-            function updateClockAndGreeting() {
-                const now = new Date();
-                const hour = now.getHours();
-                let greeting = 'Good evening';
-                if (hour < 12) greeting = 'Good morning';
-                else if (hour < 18) greeting = 'Good afternoon';
-
-                const dateStr = now.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
-                document.getElementById('live-date-greeting').textContent = `${greeting} • ${dateStr}`;
-                document.getElementById('live-clock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            }
-            updateClockAndGreeting();
-            setInterval(updateClockAndGreeting, 1000);
-
-            // ==========================================
-            // 2. FOCUS TIMER (POMODORO)
-            // ==========================================
-            let timerSettings = JSON.parse(localStorage.getItem('omnidesk_timer_settings')) || {
-                focus: 25,
-                short: 5,
-                long: 15
-            };
-            let sessionCount = parseInt(localStorage.getItem('omnidesk_sessions') || '0', 10);
-            let currentMode = 'focus';
-            let totalSeconds = timerSettings.focus * 60;
-            let remainingSeconds = totalSeconds;
-            let timerInterval = null;
-            let isRunning = false;
-
-            const timerDisplay = document.getElementById('timer-display');
-            const timerModeLabel = document.getElementById('timer-mode-label');
-            const progressRing = document.getElementById('timer-progress-ring');
-            const startBtn = document.getElementById('timer-start-btn');
-            const startText = document.getElementById('timer-start-text');
-            const startIcon = document.getElementById('timer-start-icon');
-            const sessionCountEl = document.getElementById('session-count');
-            const circumference = 2 * Math.PI * 52; // 326.72
-
-            sessionCountEl.textContent = sessionCount;
-            document.getElementById('custom-focus-min').value = timerSettings.focus;
-            document.getElementById('custom-short-min').value = timerSettings.short;
-            document.getElementById('custom-long-min').value = timerSettings.long;
-
-            function updateTimerDisplay() {
-                const mins = Math.floor(remainingSeconds / 60);
-                const secs = remainingSeconds % 60;
-                const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-                timerDisplay.textContent = formatted;
-                document.title = isRunning ? `${formatted} — OmniDesk` : 'OmniDesk — Daily Utility & Focus Dashboard';
-
-                const progress = totalSeconds > 0 ? (totalSeconds - remainingSeconds) / totalSeconds : 0;
-                const offset = circumference * progress;
-                progressRing.style.strokeDashoffset = offset;
-            }
-
-            function switchTimerMode(mode) {
-                if (isRunning) pauseTimer();
-                currentMode = mode;
-                totalSeconds = timerSettings[mode] * 60;
-                remainingSeconds = totalSeconds;
-
-                document.querySelectorAll('.timer-mode-btn').forEach(btn => {
-                    const active = btn.dataset.mode === mode;
-                    btn.className = active
-                        ? 'timer-mode-btn py-2 px-2 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
-                        : 'timer-mode-btn py-2 px-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all';
-                });
-
-                const labels = { focus: 'Deep Work', short: 'Recharge Break', long: 'Extended Rest' };
-                const ringColors = {
-                    focus: 'text-indigo-600 dark:text-indigo-500',
-                    short: 'text-emerald-500 dark:text-emerald-400',
-                    long: 'text-sky-500 dark:text-sky-400'
-                };
-                timerModeLabel.textContent = labels[mode];
-                progressRing.setAttribute('class', `${ringColors[mode]} transition-all duration-500`);
-                startText.textContent = mode === 'focus' ? 'Start Focus' : 'Start Break';
-                updateTimerDisplay();
-            }
-
-            function startTimer() {
-                if (isRunning) return;
-                isRunning = true;
-                startText.textContent = 'Pause';
-                startIcon.setAttribute('data-lucide', 'pause');
-                lucide.createIcons();
-
-                timerInterval = setInterval(() => {
-                    if (remainingSeconds > 0) {
-                        remainingSeconds--;
-                        updateTimerDisplay();
-                    } else {
-                        pauseTimer();
-                        playChime();
-                        if (currentMode === 'focus') {
-                            sessionCount++;
-                            localStorage.setItem('omnidesk_sessions', sessionCount);
-                            sessionCountEl.textContent = sessionCount;
-                            showToast('Focus session complete! Time for a break.', 'success');
-                            switchTimerMode(sessionCount % 4 === 0 ? 'long' : 'short');
-                        } else {
-                            showToast('Break finished! Ready to focus again?', 'info');
-                            switchTimerMode('focus');
-                        }
-                    }
-                }, 1000);
-            }
-
-            function pauseTimer() {
-                isRunning = false;
-                clearInterval(timerInterval);
-                startText.textContent = currentMode === 'focus' ? 'Resume Focus' : 'Resume Break';
-                startIcon.setAttribute('data-lucide', 'play');
-                lucide.createIcons();
-                document.title = 'OmniDesk — Daily Utility & Focus Dashboard';
-            }
-
-            startBtn.addEventListener('click', () => {
-                isRunning ? pauseTimer() : startTimer();
-            });
-
-            document.getElementById('timer-reset-btn').addEventListener('click', () => {
-                pauseTimer();
-                remainingSeconds = timerSettings[currentMode] * 60;
-                totalSeconds = remainingSeconds;
-                startText.textContent = currentMode === 'focus' ? 'Start Focus' : 'Start Break';
-                updateTimerDisplay();
-            });
-
-            document.querySelectorAll('.timer-mode-btn').forEach(btn => {
-                btn.addEventListener('click', () => switchTimerMode(btn.dataset.mode));
-            });
-
-            // Settings Panel Toggle & Save
-            const settingsPanel = document.getElementById('timer-settings-panel');
-            document.getElementById('toggle-timer-settings').addEventListener('click', () => {
-                settingsPanel.classList.toggle('hidden');
-            });
-
-            document.getElementById('save-timer-settings').addEventListener('click', () => {
-                const f = Math.max(1, Math.min(120, parseInt(document.getElementById('custom-focus-min').value) || 25));
-                const s = Math.max(1, Math.min(60, parseInt(document.getElementById('custom-short-min').value) || 5));
-                const l = Math.max(1, Math.min(60, parseInt(document.getElementById('custom-long-min').value) || 15));
-                timerSettings = { focus: f, short: s, long: l };
-                localStorage.setItem('omnidesk_timer_settings', JSON.stringify(timerSettings));
-                settingsPanel.classList.add('hidden');
-                switchTimerMode(currentMode);
-                showToast('Timer durations updated', 'success');
-            });
-
-            document.getElementById('reset-sessions-btn').addEventListener('click', () => {
-                sessionCount = 0;
-                localStorage.setItem('omnidesk_sessions', '0');
-                sessionCountEl.textContent = '0';
-                showToast('Session counter reset');
-            });
-
-            updateTimerDisplay();
-
-            // ==========================================
-            // 3. QUICK TASKS & HABITS
-            // ==========================================
-            let tasks = JSON.parse(localStorage.getItem('omnidesk_tasks')) || [
-                { id: 1, text: 'Review top 3 priorities for today', priority: 'high', completed: false },
-                { id: 2, text: 'Complete one 25-minute deep work block', priority: 'medium', completed: false },
-                { id: 3, text: 'Drink 2L of water & stretch', priority: 'low', completed: true }
-            ];
-            let currentTaskFilter = 'all';
-
-            const taskListEl = document.getElementById('task-list');
-            const tasksBadgeEl = document.getElementById('tasks-counter-badge');
-
-            function saveTasks() {
-                localStorage.setItem('omnidesk_tasks', JSON.stringify(tasks));
-            }
-
-            function renderTasks() {
-                const doneCount = tasks.filter(t => t.completed).length;
-                tasksBadgeEl.textContent = `${doneCount}/${tasks.length} Done`;
-
-                const filtered = tasks.filter(t => {
-                    if (currentTaskFilter === 'active') return !t.completed;
-                    if (currentTaskFilter === 'completed') return t.completed;
-                    return true;
-                });
-
-                if (filtered.length === 0) {
-                    taskListEl.innerHTML = `
-                        <li class="text-center py-8 text-xs text-slate-400 dark:text-slate-500">
-                            No tasks in this view. Add something above!
-                        </li>`;
-                    return;
-                }
-
-                const priorityStyles = {
-                    high: 'bg-rose-50 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 border-rose-200/70 dark:border-rose-800/60',
-                    medium: 'bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 border-amber-200/70 dark:border-amber-800/60',
-                    low: 'bg-sky-50 dark:bg-sky-950/70 text-sky-600 dark:text-sky-400 border-sky-200/70 dark:border-sky-800/60'
-                };
-
-                taskListEl.innerHTML = filtered.map(task => `
-                    <li class="group flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 hover:bg-slate-100/80 dark:hover:bg-slate-800 border border-slate-200/50 dark:border-slate-700/50 transition-all">
-                        <label class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
-                            <input type="checkbox" data-id="${task.id}" ${task.completed ? 'checked' : ''}
-                                class="task-checkbox w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
-                            <span class="text-sm truncate ${task.completed ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-200'}">
-                                ${escapeHTML(task.text)}
-                            </span>
-                        </label>
-                        <div class="flex items-center gap-2 shrink-0">
-                            <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-md border ${priorityStyles[task.priority]}">
-                                ${task.priority}
-                            </span>
-                            <button data-id="${task.id}" title="Delete Task" class="delete-task-btn opacity-60 sm:opacity-0 group-hover:opacity-100 p-1 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950 text-slate-400 hover:text-rose-600 transition-all">
-                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                            </button>
-                        </div>
-                    </li>
-                `).join('');
-
-                lucide.createIcons();
-            }
-
-            function escapeHTML(str) {
-                const div = document.createElement('div');
-                div.textContent = str;
-                return div.innerHTML;
-            }
-
-            document.getElementById('add-task-form').addEventListener('submit', (e) => {
-                e.preventDefault();
-                const input = document.getElementById('new-task-input');
-                const priority = document.getElementById('new-task-priority').value;
-                const text = input.value.trim();
-                if (!text) return;
-
-                tasks.unshift({
-                    id: Date.now(),
-                    text,
-                    priority,
-                    completed: false
-                });
-                input.value = '';
-                saveTasks();
-                renderTasks();
-            });
-
-            taskListEl.addEventListener('change', (e) => {
-                if (e.target.classList.contains('task-checkbox')) {
-                    const id = Number(e.target.dataset.id);
-                    const task = tasks.find(t => t.id === id);
-                    if (task) {
-                        task.completed = e.target.checked;
-                        saveTasks();
-                        renderTasks();
-                    }
-                }
-            });
-
-            taskListEl.addEventListener('click', (e) => {
-                const delBtn = e.target.closest('.delete-task-btn');
-                if (delBtn) {
-                    const id = Number(delBtn.dataset.id);
-                    tasks = tasks.filter(t => t.id !== id);
-                    saveTasks();
-                    renderTasks();
-                }
-            });
-
-            document.querySelectorAll('.task-filter-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    currentTaskFilter = btn.dataset.filter;
-                    document.querySelectorAll('.task-filter-btn').forEach(b => {
-                        const active = b.dataset.filter === currentTaskFilter;
-                        b.className = active
-                            ? 'task-filter-btn px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 transition-colors'
-                            : 'task-filter-btn px-3 py-1 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors';
-                    });
-                    renderTasks();
-                });
-            });
-
-            document.getElementById('clear-completed-tasks').addEventListener('click', () => {
-                const before = tasks.length;
-                tasks = tasks.filter(t => !t.completed);
-                if (tasks.length < before) {
-                    saveTasks();
-                    renderTasks();
-                    showToast('Cleared completed tasks');
-                }
-            });
-
-            renderTasks();
-
-            // ==========================================
-            // 4. SMART SCRATCHPAD
-            // ==========================================
-            const scratchpadEl = document.getElementById('scratchpad-textarea');
-            const wordCountEl = document.getElementById('word-count');
-            const charCountEl = document.getElementById('char-count');
-            const readTimeEl = document.getElementById('read-time');
-            const saveStatusEl = document.getElementById('scratchpad-save-status');
-
-            scratchpadEl.value = localStorage.getItem('omnidesk_scratchpad') || '';
-
-            function updateScratchpadStats() {
-                const text = scratchpadEl.value;
-                const chars = text.length;
-                const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-                wordCountEl.textContent = words;
-                charCountEl.textContent = chars;
-                readTimeEl.textContent = Math.ceil(words / 200);
-            }
-
-            let saveTimeout;
-            scratchpadEl.addEventListener('input', () => {
-                updateScratchpadStats();
-                saveStatusEl.innerHTML = `<span class="text-amber-500">Saving...</span>`;
-                clearTimeout(saveTimeout);
-                saveTimeout = setTimeout(() => {
-                    localStorage.setItem('omnidesk_scratchpad', scratchpadEl.value);
-                    saveStatusEl.innerHTML = `<i data-lucide="check" class="w-3 h-3"></i> Saved`;
-                    lucide.createIcons();
-                }, 350);
-            });
-
-            // Quick Markdown Snippets
-            document.querySelectorAll('.snippet-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const snippet = btn.dataset.snippet;
-                    const start = scratchpadEl.selectionStart;
-                    const end = scratchpadEl.selectionEnd;
-                    const val = scratchpadEl.value;
-                    const prefix = (start > 0 && val[start - 1] !== '\n') ? '\n' : '';
-                    scratchpadEl.value = val.substring(0, start) + prefix + snippet + val.substring(end);
-                    scratchpadEl.focus();
-                    scratchpadEl.selectionStart = scratchpadEl.selectionEnd = start + prefix.length + snippet.length;
-                    scratchpadEl.dispatchEvent(new Event('input'));
-                });
-            });
-
-            document.getElementById('insert-timestamp-btn').addEventListener('click', () => {
-                const stamp = `[${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}] `;
-                const start = scratchpadEl.selectionStart;
-                const val = scratchpadEl.value;
-                scratchpadEl.value = val.substring(0, start) + stamp + val.substring(start);
-                scratchpadEl.focus();
-                scratchpadEl.selectionStart = scratchpadEl.selectionEnd = start + stamp.length;
-                scratchpadEl.dispatchEvent(new Event('input'));
-            });
-
-            document.getElementById('copy-notes-btn').addEventListener('click', () => {
-                if (!scratchpadEl.value.trim()) return showToast('Scratchpad is empty', 'warning');
-                copyToClipboard(scratchpadEl.value, 'Notes copied to clipboard!');
-            });
-
-            document.getElementById('export-notes-btn').addEventListener('click', () => {
-                if (!scratchpadEl.value.trim()) return showToast('Nothing to export', 'warning');
-                const blob = new Blob([scratchpadEl.value], { type: 'text/plain;charset=utf-8' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                const dateStamp = new Date().toISOString().slice(0, 10);
-                a.href = url;
-                a.download = `omnidesk-notes-${dateStamp}.txt`;
-                a.click();
-                URL.revokeObjectURL(url);
-                showToast('Downloaded .txt file', 'success');
-            });
-
-            document.getElementById('clear-notes-btn').addEventListener('click', () => {
-                if (!scratchpadEl.value) return;
-                scratchpadEl.value = '';
-                localStorage.setItem('omnidesk_scratchpad', '');
-                updateScratchpadStats();
-                showToast('Scratchpad cleared');
-            });
-
-            updateScratchpadStats();
-
-            // ==========================================
-            // 5. EVERYDAY TOOLKIT (TABS & TOOLS)
-            // ==========================================
-            document.querySelectorAll('.tool-tab-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const target = btn.dataset.tool;
-                    document.querySelectorAll('.tool-tab-btn').forEach(b => {
-                        const active = b.dataset.tool === target;
-                        b.className = active
-                            ? 'tool-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-all'
-                            : 'tool-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all';
-                    });
-                    document.querySelectorAll('.tool-panel').forEach(panel => {
-                        panel.classList.toggle('hidden', panel.id !== `tool-panel-${target}`);
-                    });
-                });
-            });
-
-            // --- TOOL A: UNIT CONVERTER ---
-            const unitDefinitions = {
-                length: {
-                    meters: { name: 'Meters (m)', factor: 1 },
-                    kilometers: { name: 'Kilometers (km)', factor: 1000 },
-                    centimeters: { name: 'Centimeters (cm)', factor: 0.01 },
-                    feet: { name: 'Feet (ft)', factor: 0.3048 },
-                    inches: { name: 'Inches (in)', factor: 0.0254 },
-                    miles: { name: 'Miles (mi)', factor: 1609.344 }
-                },
-                weight: {
-                    kilograms: { name: 'Kilograms (kg)', factor: 1 },
-                    grams: { name: 'Grams (g)', factor: 0.001 },
-                    pounds: { name: 'Pounds (lb)', factor: 0.45359237 },
-                    ounces: { name: 'Ounces (oz)', factor: 0.02834952 }
-                },
-                temperature: {
-                    celsius: { name: 'Celsius (°C)' },
-                    fahrenheit: { name: 'Fahrenheit (°F)' },
-                    kelvin: { name: 'Kelvin (K)' }
-                }
-            };
-
-            const unitCategoryEl = document.getElementById('unit-category');
-            const unitFromSelect = document.getElementById('unit-select-from');
-            const unitToSelect = document.getElementById('unit-select-to');
-            const unitFromInput = document.getElementById('unit-input-from');
-            const unitToInput = document.getElementById('unit-input-to');
-
-            function populateUnitDropdowns() {
-                const cat = unitCategoryEl.value;
-                const units = unitDefinitions[cat];
-                const keys = Object.keys(units);
-                const optionsHTML = keys.map(k => `<option value="${k}">${units[k].name}</option>`).join('');
-                unitFromSelect.innerHTML = optionsHTML;
-                unitToSelect.innerHTML = optionsHTML;
-                if (keys.length > 1) unitToSelect.selectedIndex = 1;
-                convertUnits();
-            }
-
-            function convertUnits() {
-                const cat = unitCategoryEl.value;
-                const val = parseFloat(unitFromInput.value);
-                if (isNaN(val)) {
-                    unitToInput.value = '';
-                    return;
-                }
-                const from = unitFromSelect.value;
-                const to = unitToSelect.value;
-                let result = val;
-
-                if (cat === 'temperature') {
-                    let celsius = val;
-                    if (from === 'fahrenheit') celsius = (val - 32) * 5 / 9;
-                    else if (from === 'kelvin') celsius = val - 273.15;
-
-                    if (to === 'celsius') result = celsius;
-                    else if (to === 'fahrenheit') result = (celsius * 9 / 5) + 32;
-                    else if (to === 'kelvin') result = celsius + 273.15;
-                } else {
-                    const base = val * unitDefinitions[cat][from].factor;
-                    result = base / unitDefinitions[cat][to].factor;
-                }
-
-                unitToInput.value = Number(result.toPrecision(7)).toString();
-            }
-
-            unitCategoryEl.addEventListener('change', populateUnitDropdowns);
-            unitFromInput.addEventListener('input', convertUnits);
-            unitFromSelect.addEventListener('change', convertUnits);
-            unitToSelect.addEventListener('change', convertUnits);
-
-            document.getElementById('swap-units-btn').addEventListener('click', () => {
-                const temp = unitFromSelect.value;
-                unitFromSelect.value = unitToSelect.value;
-                unitToSelect.value = temp;
-                convertUnits();
-            });
-
-            document.getElementById('copy-unit-result').addEventListener('click', () => {
-                if (unitToInput.value) copyToClipboard(unitToInput.value, 'Converted value copied!');
-            });
-
-            populateUnitDropdowns();
-
-            // --- TOOL B: PASSWORD GENERATOR ---
-            const pwOutputEl = document.getElementById('generated-password');
-            const pwLengthEl = document.getElementById('password-length');
-            const pwLengthValEl = document.getElementById('password-length-val');
-            const pwStrengthLabel = document.getElementById('password-strength-label');
-            const pwStrengthBar = document.getElementById('password-strength-bar');
-
-            function generatePassword() {
-                const len = parseInt(pwLengthEl.value, 10);
-                pwLengthValEl.textContent = len;
-
-                const sets = [];
-                if (document.getElementById('pw-upper').checked) sets.push('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
-                if (document.getElementById('pw-lower').checked) sets.push('abcdefghijklmnopqrstuvwxyz');
-                if (document.getElementById('pw-numbers').checked) sets.push('0123456789');
-                if (document.getElementById('pw-symbols').checked) sets.push('!@#$%^&*()-_=+[]{}|;:,.<>?');
-
-                if (sets.length === 0) {
-                    document.getElementById('pw-lower').checked = true;
-                    sets.push('abcdefghijklmnopqrstuvwxyz');
-                }
-
-                const pool = sets.join('');
-                const array = new Uint32Array(len);
-                window.crypto.getRandomValues(array);
-
-                let password = '';
-                for (let i = 0; i < len; i++) {
-                    password += pool[array[i] % pool.length];
-                }
-                pwOutputEl.value = password;
-
-                // Calculate entropy bits
-                const entropy = Math.round(len * Math.log2(pool.length));
-                if (entropy < 50) {
-                    pwStrengthLabel.textContent = `Weak (${entropy} bits)`;
-                    pwStrengthLabel.className = 'font-semibold text-rose-500';
-                    pwStrengthBar.className = 'h-full w-1/3 bg-rose-500 rounded-full transition-all duration-300';
-                } else if (entropy < 80) {
-                    pwStrengthLabel.textContent = `Good (${entropy} bits)`;
-                    pwStrengthLabel.className = 'font-semibold text-amber-500';
-                    pwStrengthBar.className = 'h-full w-2/3 bg-amber-500 rounded-full transition-all duration-300';
-                } else {
-                    pwStrengthLabel.textContent = `Strong (${entropy} bits)`;
-                    pwStrengthLabel.className = 'font-semibold text-emerald-600 dark:text-emerald-400';
-                    pwStrengthBar.className = 'h-full w-full bg-emerald-500 rounded-full transition-all duration-300';
-                }
-            }
-
-            pwLengthEl.addEventListener('input', generatePassword);
-            ['pw-upper', 'pw-lower', 'pw-numbers', 'pw-symbols'].forEach(id => {
-                document.getElementById(id).addEventListener('change', generatePassword);
-            });
-            document.getElementById('refresh-password-btn').addEventListener('click', generatePassword);
-            document.getElementById('copy-password-btn').addEventListener('click', () => {
-                copyToClipboard(pwOutputEl.value, 'Password copied to clipboard!');
-            });
-
-            generatePassword();
-
-            // --- TOOL C: COLOR PICKER & CONVERTER ---
-            const colorPicker = document.getElementById('color-picker-input');
-            const hexInput = document.getElementById('color-hex-val');
-            const rgbInput = document.getElementById('color-rgb-val');
-            const hslInput = document.getElementById('color-hsl-val');
-
-            function updateColorFormats(hex) {
-                let clean = hex.replace('#', '').trim();
-                if (clean.length === 3) {
-                    clean = clean.split('').map(c => c + c).join('');
-                }
-                if (!/^[0-9A-Fa-f]{6}$/.test(clean)) return;
-
-                const fullHex = `#${clean.toUpperCase()}`;
-                colorPicker.value = fullHex;
-                hexInput.value = fullHex;
-
-                const r = parseInt(clean.substring(0, 2), 16);
-                const g = parseInt(clean.substring(2, 4), 16);
-                const b = parseInt(clean.substring(4, 6), 16);
-                rgbInput.value = `rgb(${r}, ${g}, ${b})`;
-
-                // RGB to HSL
-                const rNorm = r / 255, gNorm = g / 255, bNorm = b / 255;
-                const max = Math.max(rNorm, gNorm, bNorm), min = Math.min(rNorm, gNorm, bNorm);
-                let h = 0, s = 0, l = (max + min) / 2;
-
-                if (max !== min) {
-                    const d = max - min;
-                    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-                    switch (max) {
-                        case rNorm: h = (gNorm - bNorm) / d + (gNorm < bNorm ? 6 : 0); break;
-                        case gNorm: h = (bNorm - rNorm) / d + 2; break;
-                        case bNorm: h = (rNorm - gNorm) / d + 4; break;
-                    }
-                    h /= 6;
-                }
-                hslInput.value = `hsl(${Math.round(h * 360)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`;
-            }
-
-            colorPicker.addEventListener('input', (e) => updateColorFormats(e.target.value));
-            hexInput.addEventListener('input', (e) => updateColorFormats(e.target.value));
-
-            document.querySelectorAll('.color-preset-btn').forEach(btn => {
-                btn.addEventListener('click', () => updateColorFormats(btn.dataset.preset));
-            });
-
-            document.querySelectorAll('.copy-color-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const targetEl = document.getElementById(btn.dataset.copyTarget);
-                    if (targetEl) copyToClipboard(targetEl.value, `Copied ${targetEl.value}`);
-                });
-            });
-        });
-    </script>
 </body>
+
 </html>
