@@ -159,7 +159,7 @@ function initThemeAndClock() {
 // 3. FOCUS TIMER
 // ==========================================================================
 function initTimer() {
-    let settings = Storage.get('omnidesk_timer_settings', { focus: 25, short: 5, long: 15 });
+    let settings = Storage.get('omnidesk_timer_settings', { focus: 50, short: 10, long: 20 });
     let sessions = Storage.get('omnidesk_sessions', 0);
     let mode = 'focus';
     let totalSeconds = settings.focus * 60;
@@ -193,7 +193,7 @@ function initTimer() {
         const secs = String(remainingSeconds % 60).padStart(2, '0');
         const formatted = `${mins}:${secs}`;
         displayEl.textContent = formatted;
-        document.title = isRunning ? `${formatted} — OmniDesk` : 'OmniDesk — Daily Workspace';
+        document.title = isRunning ? `${formatted} — FocusHub : 'FocusHub — Daily Workspace';
 
         const progress = totalSeconds > 0 ? (totalSeconds - remainingSeconds) / totalSeconds : 0;
         ringEl.style.strokeDashoffset = CIRCUMFERENCE * progress;
