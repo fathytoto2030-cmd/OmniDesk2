@@ -75,49 +75,83 @@ function refreshIcons() {
     if (window.lucide) lucide.createIcons();
 }
 
-// ==========================================================================
-// 1. AUDIO CHIME
-// ==========================================================================
+
+
 let soundEnabled = Storage.get('omnidesk_sound', true);
+let audioContext = null;
 
 function initSound() {
-    const icon = $('#sound-icon');
-    const updateIcon = () => {
-        icon.setAttribute('data-lucide', soundEnabled ? 'volume-2' : 'volume-x');
-        refreshIcons();
-    };
-    updateIcon();
+    const soundButton = $('#sound-toggle-btn');
 
-    $('#sound-toggle-btn').addEventListener('click', () => {
+    function updateSoundIcon() {
+        const iconName = soundEnabled ? 'volume-2' : 'volume-x';
+
+        soundButton.innerHTML = `<i id="sound-icon" data-lucide="${iconName}"></i>`;
+
+        refreshIcons();
+    }
+
+    updateSoundIcon();
+
+    soundButton.addEventListener('click', async () => {
         soundEnabled = !soundEnabled;
+
         Storage.set('omnidesk_sound', soundEnabled);
-        updateIcon();
-        showToast(soundEnabled ? 'Audio chimes enabled' : 'Audio chimes muted');
+        updateSoundIcon();
+
+        if (soundEnabled) {
+            await playChime();
+        }
+
+        showToast(
+            soundEnabled
+                ? 'Sound is back on'
+                : 'Sound has been muted'
+        );
     });
 }
 
-function playChime() {
+async function playChime() {
     if (!soundEnabled) return;
+
     try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const now = ctx.currentTime;
-        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now + i * 0.12);
-            gain.gain.setValueAtTime(0.001, now + i * 0.12);
-            gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.12 + 0.03);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.5);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now + i * 0.12);
-            osc.stop(now + i * 0.12 + 0.55);
+        if (!audioContext) {
+            audioContext = new (
+                window.AudioContext || window.webkitAudioContext
+            )();
+        }
+
+        if (audioContext.state !== 'running') {
+            await audioContext.resume();
+        }
+
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        const startTime = audioContext.currentTime;
+
+        notes.forEach((frequency, index) => {
+            const noteStart = startTime + index * 0.12;
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(frequency, noteStart);
+
+            gain.gain.setValueAtTime(0.001, noteStart);
+            gain.gain.exponentialRampToValueAtTime(0.14, noteStart + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, noteStart + 0.5);
+
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+
+            oscillator.start(noteStart);
+            oscillator.stop(noteStart + 0.55);
         });
-    } catch {
-        // Ignore if browser blocks audio before interaction
+    } catch (error) {
+        console.error('Sound playback failed:', error);
+        showToast('Could not play the sound');
     }
 }
+
 
 // ==========================================================================
 // 2. THEME & LIVE CLOCK
