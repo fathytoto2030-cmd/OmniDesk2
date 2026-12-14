@@ -49,6 +49,11 @@
 
     <!-- MAIN WORKSPACE -->
     <main class="workspace">
+         <div class="goal-section">	
+                <h2>Daily Main Goals</h2>
+                <input id="yourgoal" placeholder="write your goal">
+                <button onclick="saveGoal()">Save</button>
+            </div>
         <div class="workspace-grid">
 
             <!-- LEFT COLUMN -->
@@ -214,7 +219,6 @@
                             </button>
                         </div>
                     </div>
-
                     <div class="snippet-bar">
                         <button data-snippet="# " class="chip-btn mono">H1</button>
                         <button data-snippet="## " class="chip-btn mono">H2</button>
@@ -391,6 +395,7 @@
 
             </div>
         </div>
+    
     </main>
 </body>
 

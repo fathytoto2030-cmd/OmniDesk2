@@ -772,6 +772,25 @@ function initQuickLinks() {
         if (input.value) copyToClipboard(input.value, 'Text copied');
     });
 }
+
+function initShortcuts() {
+    document.addEventListener('keydown', (e) => {
+        const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+        if (e.key === 'Escape' && typing) return document.activeElement.blur();
+        if (typing) return;
+        if (e.code === 'Space') {
+            e.preventDefault();
+            $('#timer-start-btn').click();
+        } else if (e.key === '/') {
+            e.preventDefault();
+            $('#task-search').focus();
+        } else if (e.altKey && e.key.toLowerCase() === 'd') {
+            $('#theme-toggle-btn').click();
+            e.preventDefault()
+        }
+    });
+}
+
 // ==========================================================================
 // 7. BOOTSTRAP
 // ==========================================================================
@@ -784,4 +803,14 @@ document.addEventListener('DOMContentLoaded', () => {
     initScratchpad();
     initToolkit();
     initQuickLinks();
+    initShortcuts();
 });
+
+
+
+function saveGoal() {
+    localStorage.setItem("yourgoal", document.getElementById("yourgoal").value);
+}
+
+document.getElementById("yourgoal").value = localStorage.getItem("yourgoal") || "";
+
